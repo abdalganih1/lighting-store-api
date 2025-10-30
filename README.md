@@ -1,61 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lighting Store API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This repository contains the backend API for the Lighting Store, a comprehensive e-commerce platform. The API is built with Laravel and provides a full suite of features for managing products, categories, user bookings, and authentication.
 
-## About Laravel
+## Current Status & Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+The API is fully functional and includes the following features:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+-   **Authentication**: Secure user registration, login, and logout using Laravel Sanctum.
+-   **Password Reset**: Complete flow for users to request, verify, and reset their passwords.
+-   **Category Management**: Full CRUD (Create, Read, Update, Delete) operations for product categories.
+-   **Product Management**: Full CRUD operations for products.
+-   **Advanced Image Handling**: Product images can be added in two ways:
+    1.  By providing an external image URL.
+    2.  By uploading an image file directly to the server.
+-   **Booking System**: Users can create bookings containing multiple products.
+-   **Search Functionality**: Advanced search endpoint to filter products by name, category, color, and price range.
+-   **API Documentation**: Comprehensive and interactive API documentation powered by Swagger (OpenAPI).
+-   **Testing Suite**: A collection of cURL scripts is available to test all major API endpoints.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup and Installation
 
-## Learning Laravel
+To run the API on your local development machine, please follow these steps:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1.  **Clone the repository** (if you haven't already).
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+2.  **Navigate to the project directory**:
+    ```bash
+    cd laravel-api
+    ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3.  **Install Dependencies & Configure**:
+    Run the custom `setup` script which installs Composer dependencies, creates your `.env` file, generates an application key, and runs database migrations.
+    ```bash
+    composer run setup
+    ```
+    *Note: You may need to manually create a MySQL database named `laravel_api` and configure your database credentials in the `.env` file before running the setup.*
 
-## Laravel Sponsors
+4.  **Link Storage**:
+    To make uploaded images publicly accessible, run this command once.
+    ```bash
+    php artisan storage:link
+    ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+5.  **Run the Development Server**:
+    This command starts the Laravel development server and the queue listener.
+    ```bash
+    composer run dev
+    ```
+    The API will be available at `http://127.0.0.1:8000`.
 
-### Premium Partners
+## API Documentation
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+The API is fully documented using Swagger. Once the development server is running, you can access the interactive documentation at:
 
-## Contributing
+[/api/documentation](/api/documentation)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Testing
 
-## Code of Conduct
+A complete set of cURL scripts is provided to test the functionality of all API endpoints.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1.  **Navigate to the scripts directory**:
+    ```bash
+    cd curl_commands
+    ```
 
-## Security Vulnerabilities
+2.  **Run all tests**:
+    ```bash
+    bash run_all_tests.sh
+    ```
+    This will execute all test scripts and save the output logs in the `test_results` directory.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Future Steps
 
-## License
+While the core functionality is complete, the following improvements are planned for the future:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+-   **Role-Based Access Control (RBAC)**: Implement admin and user roles to restrict access to administrative endpoints (e.g., creating/updating products and categories).
+-   **Payment Gateway Integration**: Integrate a payment provider like Stripe or PayPal to handle payments for bookings.
+-   **Deployment Documentation**: Create a guide for deploying the API to a production environment using tools like Docker and Nginx.
+-   **Refine Image Validation**: Ensure image upload validation works across all server environments by confirming necessary PHP extensions (like `fileinfo`) are enabled.
+-   **Real-time Notifications**: Add real-time features, possibly using WebSockets, to notify users about the status of their bookings.
+-   **Enhanced Search**: Integrate a more powerful search solution like Elasticsearch for faster and more complex product queries.
