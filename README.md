@@ -1,82 +1,82 @@
-# Lighting Store API
+# واجهة برمجة تطبيقات متجر الإضاءة (Lighting Store API)
 
-This repository contains the backend API for the Lighting Store, a comprehensive e-commerce platform. The API is built with Laravel and provides a full suite of features for managing products, categories, user bookings, and authentication.
+هذا المستودع يحتوي على الواجهة البرمجية الخلفية (Backend API) لمتجر الإضاءة، وهي منصة تجارة إلكترونية متكاملة. تم بناء الـ API باستخدام إطار العمل Laravel، وهي توفر مجموعة كاملة من الميزات لإدارة المنتجات، الفئات، حجوزات المستخدمين، والمصادقة.
 
-## Current Status & Features
+## الحالة الحالية والميزات
 
-The API is fully functional and includes the following features:
+الواجهة البرمجية تعمل بشكل كامل وتتضمن الميزات التالية:
 
--   **Authentication**: Secure user registration, login, and logout using Laravel Sanctum.
--   **Password Reset**: Complete flow for users to request, verify, and reset their passwords.
--   **Category Management**: Full CRUD (Create, Read, Update, Delete) operations for product categories.
--   **Product Management**: Full CRUD operations for products.
--   **Advanced Image Handling**: Product images can be added in two ways:
-    1.  By providing an external image URL.
-    2.  By uploading an image file directly to the server.
--   **Booking System**: Users can create bookings containing multiple products.
--   **Search Functionality**: Advanced search endpoint to filter products by name, category, color, and price range.
--   **API Documentation**: Comprehensive and interactive API documentation powered by Swagger (OpenAPI).
--   **Testing Suite**: A collection of cURL scripts is available to test all major API endpoints.
+-   **المصادقة (Authentication)**: تسجيل مستخدمين جدد، تسجيل الدخول، وتسجيل الخروج بشكل آمن باستخدام Laravel Sanctum.
+-   **إعادة تعيين كلمة المرور**: دورة عمل كاملة للمستخدمين لطلب، التحقق، وإعادة تعيين كلمات المرور الخاصة بهم.
+-   **إدارة الفئات**: عمليات CRUD كاملة (إنشاء، قراءة، تحديث، حذف) لفئات المنتجات.
+-   **إدارة المنتجات**: عمليات CRUD كاملة للمنتجات.
+-   **معالجة متقدمة للصور**: يمكن إضافة صور المنتج بطريقتين:
+    1.  عبر توفير رابط URL خارجي للصورة.
+    2.  عبر رفع ملف الصورة مباشرة إلى الخادم.
+-   **نظام الحجوزات**: يمكن للمستخدمين إنشاء حجوزات تحتوي على منتجات متعددة.
+-   **وظيفة البحث**: نقطة نهاية (endpoint) للبحث المتقدم لتصفية المنتجات حسب الاسم، الفئة، اللون، ونطاق السعر.
+-   **توثيق الواجهة البرمجية**: توثيق شامل وتفاعلي للـ API مدعوم بـ Swagger (OpenAPI).
+-   **مجموعة اختبار**: مجموعة من سكربتات cURL متاحة لاختبار جميع نقاط النهاية الرئيسية للـ API.
 
-## Setup and Installation
+## الإعداد والتثبيت
 
-To run the API on your local development machine, please follow these steps:
+لتشغيل الـ API على جهازك المحلي، يرجى اتباع الخطوات التالية:
 
-1.  **Clone the repository** (if you haven't already).
+1.  **استنسخ المستودع** (إذا لم تكن قد فعلت ذلك بالفعل).
 
-2.  **Navigate to the project directory**:
+2.  **انتقل إلى مجلد المشروع**:
     ```bash
     cd laravel-api
     ```
 
-3.  **Install Dependencies & Configure**:
-    Run the custom `setup` script which installs Composer dependencies, creates your `.env` file, generates an application key, and runs database migrations.
+3.  **تثبيت الاعتماديات والإعداد**:
+    قم بتشغيل سكربت `setup` المخصص الذي يقوم بتثبيت اعتماديات Composer، إنشاء ملف `.env` الخاص بك، توليد مفتاح للتطبيق، وتشغيل ترحيل قاعدة البيانات (database migrations).
     ```bash
     composer run setup
     ```
-    *Note: You may need to manually create a MySQL database named `laravel_api` and configure your database credentials in the `.env` file before running the setup.*
+    *ملاحظة: قد تحتاج إلى إنشاء قاعدة بيانات MySQL بالاسم `laravel_api` يدويًا وإعداد بيانات اعتماد قاعدة البيانات الخاصة بك في ملف `.env` قبل تشغيل الإعداد.*
 
-4.  **Link Storage**:
-    To make uploaded images publicly accessible, run this command once.
+4.  **ربط مساحة التخزين (Storage)**:
+    لجعل الصور المرفوعة متاحة للوصول العام، قم بتشغيل هذا الأمر مرة واحدة.
     ```bash
     php artisan storage:link
     ```
 
-5.  **Run the Development Server**:
-    This command starts the Laravel development server and the queue listener.
+5.  **تشغيل خادم التطوير**:
+    هذا الأمر يبدأ خادم تطوير Laravel ومستمع قائمة الانتظار (queue listener).
     ```bash
     composer run dev
     ```
-    The API will be available at `http://127.0.0.1:8000`.
+    ستكون الـ API متاحة على `http://127.0.0.1:8000`.
 
-## API Documentation
+## توثيق الواجهة البرمجية (API)
 
-The API is fully documented using Swagger. Once the development server is running, you can access the interactive documentation at:
+الـ API موثقة بالكامل باستخدام Swagger. بمجرد تشغيل خادم التطوير، يمكنك الوصول إلى التوثيق التفاعلي على:
 
 [/api/documentation](/api/documentation)
 
-## Testing
+## الاختبار (Testing)
 
-A complete set of cURL scripts is provided to test the functionality of all API endpoints.
+تم توفير مجموعة كاملة من سكربتات cURL لاختبار وظائف جميع نقاط النهاية للـ API.
 
-1.  **Navigate to the scripts directory**:
+1.  **انتقل إلى مجلد السكربتات**:
     ```bash
     cd curl_commands
     ```
 
-2.  **Run all tests**:
+2.  **قم بتشغيل جميع الاختبارات**:
     ```bash
     bash run_all_tests.sh
     ```
-    This will execute all test scripts and save the output logs in the `test_results` directory.
+    سيقوم هذا بتنفيذ جميع سكربتات الاختبار وحفظ سجلات المخرجات في مجلد `test_results`.
 
-## Future Steps
+## الخطوات المستقبلية
 
-While the core functionality is complete, the following improvements are planned for the future:
+على الرغم من أن الوظائف الأساسية مكتملة، إلا أن التحسينات التالية مخطط لها في المستقبل:
 
--   **Role-Based Access Control (RBAC)**: Implement admin and user roles to restrict access to administrative endpoints (e.g., creating/updating products and categories).
--   **Payment Gateway Integration**: Integrate a payment provider like Stripe or PayPal to handle payments for bookings.
--   **Deployment Documentation**: Create a guide for deploying the API to a production environment using tools like Docker and Nginx.
--   **Refine Image Validation**: Ensure image upload validation works across all server environments by confirming necessary PHP extensions (like `fileinfo`) are enabled.
--   **Real-time Notifications**: Add real-time features, possibly using WebSockets, to notify users about the status of their bookings.
--   **Enhanced Search**: Integrate a more powerful search solution like Elasticsearch for faster and more complex product queries.
+-   **التحكم في الوصول القائم على الأدوار (RBAC)**: تطبيق أدوار المستخدمين (مثل admin و user) لتقييد الوصول إلى نقاط النهاية الإدارية (مثل إنشاء/تحديث المنتجات والفئات).
+-   **تكامل بوابات الدفع**: تكامل مع مزود خدمة دفع مثل Stripe أو PayPal لمعالجة المدفوعات للحجوزات.
+-   **توثيق النشر (Deployment)**: إنشاء دليل لنشر الـ API على خادم إنتاج باستخدام أدوات مثل Docker و Nginx.
+-   **تحسين التحقق من الصور**: التأكد من أن التحقق من رفع الصور يعمل عبر جميع بيئات الخادم من خلال التأكد من تمكين امتدادات PHP الضرورية (مثل `fileinfo`).
+-   **إشعارات في الوقت الفعلي**: إضافة ميزات في الوقت الفعلي، ربما باستخدام WebSockets، لإعلام المستخدمين بحالة حجوزاتهم.
+-   **بحث محسن**: تكامل حل بحث أكثر قوة مثل Elasticsearch لاستعلامات منتجات أسرع وأكثر تعقيدًا.
