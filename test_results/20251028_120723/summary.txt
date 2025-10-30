@@ -1,0 +1,13 @@
+API Test Summary
+Timestamp: Tue, Oct 28, 2025 12:07:24 PM
+=================
+
+Test scripts executed:
+- Authentication: auth_commands.sh
+- Password Reset: password_reset_commands.sh
+- Categories: categories_commands.sh
+- Products: products_commands.sh
+- Search: search_commands.sh
+- Bookings: bookings_commands.sh
+
+Total test scripts: 6

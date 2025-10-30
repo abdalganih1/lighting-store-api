@@ -1,0 +1,44 @@
+=====================================
+Test: auth_commands.sh
+Timestamp: Tue, Oct 28, 2025 12:08:06 PM
+=====================================
+
+=== Testing Authentication Endpoints ===
+
+1. Register a new user:
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   212    0   103  100   109    487    515 --:--:-- --:--:-- --:--:--  1009{"success":false,"message":"Validation error","errors":{"email":["The email has already been taken."]}}
+
+
+2. Register with existing email (should fail):
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   210    0   103  100   107    561    583 --:--:-- --:--:-- --:--:--  1147100   210    0   103  100   107    553    575 --:--:-- --:--:-- --:--:--  1129{"success":false,"message":"Validation error","errors":{"email":["The email has already been taken."]}}
+
+
+3. Register with short password (should fail):
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   212    0   122  100    90    517    381 --:--:-- --:--:-- --:--:--   905{"success":false,"message":"Validation error","errors":{"password":["The password field must be at least 6 characters."]}}
+
+
+4. Login with correct credentials:
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   140    0    55  100    85    120    185 --:--:-- --:--:-- --:--:--   306{"success":false,"message":"Invalid email or password"}
+
+
+5. Login with incorrect password (should fail):
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    81    0     0  100    81      0    397 --:--:-- --:--:-- --:--:--   397100   136    0    55  100    81    122    180 --:--:-- --:--:-- --:--:--   302{"success":false,"message":"Invalid email or password"}
+
+
+6. Login with non-existent email (should fail):
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   130    0    55  100    75    269    366 --:--:-- --:--:-- --:--:--   640{"success":false,"message":"Invalid email or password"}
+
+
+=== Authentication Tests Complete ===

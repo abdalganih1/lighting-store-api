@@ -1,0 +1,6 @@
+=====================================
+Test: auth_commands.sh
+Timestamp: Tue, Oct 28, 2025 12:07:23 PM
+=====================================
+
+curl_commands/run_all_tests.sh: line 35: ./auth_commands.sh: No such file or directory

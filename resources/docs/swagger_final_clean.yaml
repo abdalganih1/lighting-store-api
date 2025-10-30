@@ -1,0 +1,1423 @@
+openapi: 3.0.0
+info:
+  title: Lighting API
+  description: Comprehensive API for managing lighting products, categories, bookings, and user accounts
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@lightingapi.com
+    url: https://lightingapi.com/support
+
+servers:
+  - url: http://localhost:8000/api
+    description: Development server
+  - url: https://api.lightingapi.com
+    description: Production server
+
+tags:
+  - name: Authentication
+    description: Endpoints for user registration, login, and authentication
+  - name: Categories
+    description: Endpoints for managing product categories
+  - name: Products
+    description: Endpoints for managing products
+  - name: Bookings
+    description: Endpoints for managing user bookings
+  - name: Search
+    description: Endpoints for searching products
+  - name: Password Reset
+    description: Endpoints for password reset functionality
+
+paths:
+  /register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      description: Creates a new user account with the provided credentials
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+            example:
+              name: "John Doe"
+              email: "john.doe@example.com"
+              password: "securepassword123"
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "User registered successfully"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                validation_error:
+                  summary: Validation error example
+                  value:
+                    success: false
+                    message: "Validation error"
+                    errors:
+                      email:
+                        - "The email field is required."
+                      password:
+                        - "The password must be at least 6 characters."
+        "409":
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Email already exists"
+      security: []
+
+  /login:
+    post:
+      tags:
+        - Authentication
+      summary: Login a user
+      description: Authenticates a user with email and password
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            example:
+              email: "john.doe@example.com"
+              password: "securepassword123"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginSuccessResponse"
+              example:
+                success: true
+                message: "Login successful"
+                user:
+                  id: 1
+                  name: "John Doe"
+                  email: "john.doe@example.com"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Invalid email or password"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  email:
+                    - "The email field is required."
+      security: []
+
+  /forget-password:
+    post:
+      tags:
+        - Password Reset
+      summary: Request password reset
+      description: Send a password reset code to the user's email
+      operationId: requestPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: The email address of the user requesting password reset
+                  example: "user@example.com"
+            example:
+              email: "john.doe@example.com"
+      responses:
+        "200":
+          description: Reset code sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Reset code sent to your email"
+        "400":
+          description: Email not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Email not found"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  email:
+                    - "The email field is required."
+      security: []
+
+  /verify-reset-code:
+    post:
+      tags:
+        - Password Reset
+      summary: Verify reset code
+      description: Verify the password reset code sent to the user
+      operationId: verifyResetCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - reset_code
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: The email address of the user
+                  example: "user@example.com"
+                reset_code:
+                  type: string
+                  minLength: 6
+                  maxLength: 6
+                  description: The 6-digit reset code
+                  example: "123456"
+            example:
+              email: "john.doe@example.com"
+              reset_code: "123456"
+      responses:
+        "200":
+          description: Reset code verified successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Reset code verified"
+        "400":
+          description: Invalid or expired reset code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Invalid or expired reset code"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  email:
+                    - "The email field is required."
+                  reset_code:
+                    - "The reset code field is required."
+      security: []
+
+  /reset-password:
+    post:
+      tags:
+        - Password Reset
+      summary: Reset user password
+      description: Reset the user's password using the verification code
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - reset_code
+                - new_password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: The email address of the user
+                  example: "user@example.com"
+                reset_code:
+                  type: string
+                  minLength: 6
+                  maxLength: 6
+                  description: The 6-digit reset code
+                  example: "123456"
+                new_password:
+                  type: string
+                  minLength: 6
+                  description: The new password for the user
+                  example: "newsecurepassword"
+            example:
+              email: "john.doe@example.com"
+              reset_code: "123456"
+              new_password: "newsecurepassword123"
+      responses:
+        "200":
+          description: Password updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Password updated successfully"
+        "400":
+          description: Invalid or expired reset code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Invalid or expired reset code"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  email:
+                    - "The email field is required."
+                  reset_code:
+                    - "The reset code field is required."
+                  new_password:
+                    - "The new password must be at least 6 characters."
+      security: []
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: Get all categories
+      description: Retrieve a list of all product categories
+      operationId: getCategories
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryListResponse"
+              example:
+                success: true
+                categories:
+                  - id: 1
+                    name: "Chandeliers"
+                  - id: 2
+                    name: "Pendant Lights"
+        "404":
+          description: No categories found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "No categories found"
+      security: []
+
+    post:
+      tags:
+        - Categories
+      summary: Create a new category
+      description: Create a new product category (requires authentication)
+      operationId: createCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  description: The name of the new category
+                  example: "Wall Lights"
+      responses:
+        "201":
+          description: Category created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryCreateResponse"
+              example:
+                success: true
+                message: "Category added successfully"
+                category_id: 3
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  name:
+                    - "The name field is required."
+      security:
+        - bearerAuth: []
+
+  /categories/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Get a specific category
+      description: Retrieve a specific category by ID
+      operationId: getCategory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the category to retrieve
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryResponse"
+              example:
+                success: true
+                category:
+                  id: 1
+                  name: "Chandeliers"
+        "404":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Category not found"
+      security: []
+
+    put:
+      tags:
+        - Categories
+      summary: Update a category
+      description: Update an existing category by ID (requires authentication)
+      operationId: updateCategory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the category to update
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  description: The new name for the category
+                  example: "Modern Chandeliers"
+      responses:
+        "200":
+          description: Category updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Category updated successfully"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "404":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Category not found"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  name:
+                    - "The name field is required."
+      security:
+        - bearerAuth: []
+
+    delete:
+      tags:
+        - Categories
+      summary: Delete a category
+      description: Delete an existing category by ID (requires authentication)
+      operationId: deleteCategory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the category to delete
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Category deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Category deleted successfully"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "404":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Category not found"
+      security:
+        - bearerAuth: []
+
+  /products:
+    get:
+      tags:
+        - Products
+      summary: Get all products
+      description: Retrieve a list of all products with optional pagination
+      operationId: getProducts
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Number of items per page (default 10)
+          schema:
+            type: integer
+            default: 10
+            example: 10
+        - name: offset
+          in: query
+          required: false
+          description: Offset for pagination (default 0)
+          schema:
+            type: integer
+            default: 0
+            example: 0
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+              example:
+                success: true
+                products:
+                  - id: 1
+                    name: "Modern Chandelier"
+                    price: 120.00
+                    image: "/path/to/chandelier.jpg"
+                    colors: "Black, White, Gold"
+        "404":
+          description: No products found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "No products found"
+      security: []
+
+    post:
+      tags:
+        - Products
+      summary: Create a new product
+      description: Create a new product (requires authentication)
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+            example:
+              category_id: 1
+              name: "Modern LED Lamp"
+              price: 49.99
+              image: "/path/to/led-lamp.jpg"
+              colors:
+                - 1
+                - 2
+      responses:
+        "201":
+          description: Product created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCreateResponse"
+              example:
+                success: true
+                message: "Product added successfully"
+                product_id: 2
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  name:
+                    - "The name field is required."
+                  price:
+                    - "The price must be a number."
+      security:
+        - bearerAuth: []
+
+  /products/{id}:
+    get:
+      tags:
+        - Products
+      summary: Get a specific product
+      description: Retrieve a specific product by ID
+      operationId: getProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the product to retrieve
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductResponse"
+              example:
+                success: true
+                product:
+                  id: 1
+                  name: "Modern Chandelier"
+                  price: 120.00
+                  category:
+                    id: 1
+                    name: "Chandeliers"
+                  colors:
+                    - id: 1
+                      name: "Black"
+                    - id: 2
+                      name: "White"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Product not found"
+      security: []
+
+    put:
+      tags:
+        - Products
+      summary: Update a product
+      description: Update an existing product by ID (requires authentication)
+      operationId: updateProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the product to update
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductRequest"
+            example:
+              name: "Updated Modern Chandelier"
+              price: 150.00
+              colors:
+                - 1
+                - 2
+                - 3
+      responses:
+        "200":
+          description: Product updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Product updated successfully"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Product not found"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  price:
+                    - "The price must be a number."
+      security:
+        - bearerAuth: []
+
+    delete:
+      tags:
+        - Products
+      summary: Delete a product
+      description: Delete an existing product by ID (requires authentication)
+      operationId: deleteProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the product to delete
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Product deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Product deleted successfully"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Product not found"
+      security:
+        - bearerAuth: []
+
+  /products/category/{categoryId}:
+    get:
+      tags:
+        - Products
+      summary: Get products by category
+      description: Retrieve products belonging to a specific category
+      operationId: getProductsByCategory
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          description: The ID of the category
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+              example:
+                success: true
+                products:
+                  - id: 1
+                    name: "Modern Chandelier"
+                    price: 120.00
+                    image: "/path/to/chandelier.jpg"
+                    colors: "Black, White, Gold"
+        "404":
+          description: No products found in this category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "No products found in this category"
+      security: []
+
+  /search/products:
+    get:
+      tags:
+        - Search
+      summary: Search for products
+      description: Search for products based on various criteria like name, category, color, and price range
+      operationId: searchProducts
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Search query to match in product names
+          schema:
+            type: string
+            example: "chandelier"
+        - name: category_id
+          in: query
+          required: false
+          description: Filter by category ID
+          schema:
+            type: integer
+            example: 1
+        - name: color_id
+          in: query
+          required: false
+          description: Filter by color ID
+          schema:
+            type: integer
+            example: 2
+        - name: min_price
+          in: query
+          required: false
+          description: Filter by minimum price
+          schema:
+            type: number
+            example: 50.00
+        - name: max_price
+          in: query
+          required: false
+          description: Filter by maximum price
+          schema:
+            type: number
+            example: 200.00
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+              example:
+                success: true
+                products:
+                  - id: 1
+                    name: "Modern Chandelier"
+                    price: 120.00
+                    image: "/path/to/chandelier.jpg"
+                    colors: "Black, White, Gold"
+        "404":
+          description: No products found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "No products found"
+      security: []
+
+  /user-bookings/{userId}:
+    get:
+      tags:
+        - Bookings
+      summary: Get user bookings
+      description: Retrieve all bookings for a specific user
+      operationId: getUserBookings
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: The ID of the user
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserBookingsResponse"
+              example:
+                success: true
+                bookings:
+                  - booking_id: 1
+                    booking_date: "2023-01-15T10:30:00.000000Z"
+                    status: "success"
+                    products:
+                      - product_name: "Modern Chandelier"
+                        quantity: 1
+                      - product_name: "LED Lamp"
+                        quantity: 2
+        "404":
+          description: No bookings found for this user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "No bookings found for this user"
+      security: []
+
+  /bookings:
+    post:
+      tags:
+        - Bookings
+      summary: Create a booking
+      description: Create a new booking for the authenticated user (requires authentication)
+      operationId: createBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+            example:
+              user_id: 1
+              products:
+                - product_id: 1
+                  quantity: 2
+                - product_id: 2
+                  quantity: 1
+      responses:
+        "201":
+          description: Booking created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingCreateResponse"
+              example:
+                success: true
+                message: "Booking created successfully"
+                booking_id: 1
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthenticated"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Validation error"
+                errors:
+                  user_id:
+                    - "The user id field is required."
+                  products:
+                    - "The products field is required."
+        "500":
+          description: Database error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Database error: Error message here"
+      security:
+        - bearerAuth: []
+
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          description: The full name of the user
+          example: "John Doe"
+        email:
+          type: string
+          format: email
+          description: The email address of the user
+          example: "john.doe@example.com"
+        password:
+          type: string
+          minLength: 6
+          description: The password for the user account
+          example: "securepassword123"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: The email address of the user
+          example: "john.doe@example.com"
+        password:
+          type: string
+          description: The password for the user account
+          example: "securepassword123"
+
+    LoginSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Login successful"
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "John Doe"
+        email:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Success message"
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Error message"
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    CategoryListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Chandeliers"
+
+    CategoryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        category:
+          $ref: "#/components/schemas/Category"
+
+    CategoryCreateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Category added successfully"
+        category_id:
+          type: integer
+          example: 1
+
+    ProductListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductSummary"
+
+    ProductSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Modern Chandelier"
+        price:
+          type: number
+          format: float
+          example: 120.00
+        image:
+          type: string
+          example: "/path/to/chandelier.jpg"
+        colors:
+          type: string
+          example: "Black, White, Gold"
+
+    ProductResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        product:
+          $ref: "#/components/schemas/ProductDetailed"
+
+    ProductDetailed:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Modern Chandelier"
+        price:
+          type: number
+          format: float
+          example: 120.00
+        image:
+          type: string
+          example: "/path/to/chandelier.jpg"
+        category:
+          $ref: "#/components/schemas/Category"
+        colors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Color"
+
+    Color:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Black"
+
+    CreateProductRequest:
+      type: object
+      required:
+        - category_id
+        - name
+        - price
+        - image
+        - colors
+      properties:
+        category_id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Modern LED Lamp"
+        price:
+          type: number
+          format: float
+          example: 49.99
+        image:
+          type: string
+          example: "/path/to/led-lamp.jpg"
+        colors:
+          type: array
+          items:
+            type: integer
+            example: 1
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        category_id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Updated Modern LED Lamp"
+        price:
+          type: number
+          format: float
+          example: 59.99
+        image:
+          type: string
+          example: "/path/to/updated-led-lamp.jpg"
+        colors:
+          type: array
+          items:
+            type: integer
+            example: 1
+
+    ProductCreateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Product added successfully"
+        product_id:
+          type: integer
+          example: 1
+
+    CreateBookingRequest:
+      type: object
+      required:
+        - user_id
+        - products
+      properties:
+        user_id:
+          type: integer
+          example: 1
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingProduct"
+
+    BookingProduct:
+      type: object
+      required:
+        - product_id
+        - quantity
+      properties:
+        product_id:
+          type: integer
+          example: 1
+        quantity:
+          type: integer
+          example: 2
+
+    BookingCreateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Booking created successfully"
+        booking_id:
+          type: integer
+          example: 1
+
+    UserBookingsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+
+    Booking:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+          example: 1
+        booking_date:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00.000000Z"
+        status:
+          type: string
+          enum: [pending, success, failure]
+          example: "pending"
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingProductDetail"
+
+    BookingProductDetail:
+      type: object
+      properties:
+        product_name:
+          type: string
+          example: "Modern Chandelier"
+        quantity:
+          type: integer
+          example: 1
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
